@@ -12,6 +12,17 @@
 
 ---
 
+## Contents
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback](#6-rollback)
+- [7. Common pitfalls (from Microsoft documentation)](#7-common-pitfalls-from-microsoft-documentation)
+- [8. Lessons learned (apply on every build)](#8-lessons-learned-apply-on-every-build)
+- [References](#references)
+
 ## 1. Overview & scope
 
 ~~~mermaid
@@ -67,7 +78,7 @@ flowchart LR
 ## 4. Deployment / configuration
 
 ### Phase 1: Gateway prerequisites
-1. A route-based VPN gateway on an AZ SKU must exist. To build one, see [azure-s2s-vpn-gateway](https://github.com/kumarxanuj/azure-s2s-vpn-gateway) (Phases 1–2).
+1. A route-based VPN gateway on an AZ SKU must exist. To build one, see [azure-s2s-vpn-gateway](https://github.com/anujxkumar/azure-s2s-vpn-gateway) (Phases 1–2).
 2. Note the tenant ID: Entra admin center → Overview → Tenant ID.
 
 ### Phase 2: Configure point-to-site (portal path)
@@ -77,7 +88,24 @@ flowchart LR
 6. Enter the **Tenant**, **Audience** and **Issuer** values from the table above. **Save** (takes 5–15 minutes).
 7. Select **Download VPN client** and keep the zip. It contains `AzureVPN/azurevpnconfig.xml`.
 
-Scripted equivalents: [`Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra.ps1), [`enable-p2s-entra.sh`](scripts/cli/enable-p2s-entra.sh), [`terraform/`](terraform/).
+Scripted equivalents (run one):
+
+```powershell
+# Azure PowerShell: scripts/powershell/Enable-P2SEntra.ps1
+Connect-AzAccount
+.\scripts\powershell\Enable-P2SEntra.ps1 -ResourceGroup rg-hub-network -GatewayName vgw-hub `
+    -TenantId '<tenant-id>' -ClientPool '172.16.201.0/24' -AudienceId 'c632b3df-fb67-4d84-bdcf-b95ad541b5c8'
+```
+```bash
+# Azure CLI: scripts/cli/enable-p2s-entra.sh (edit RG, gateway name, POOL and AUDIENCE at the top)
+bash scripts/cli/enable-p2s-entra.sh
+```
+```bash
+# Terraform: terraform/main.tf (variables: subscription_id, tenant_id, resource_group, location,
+# gateway_subnet_id, public_ip_id, client_pool, audience)
+cd terraform && terraform init && terraform plan -out p2s.tfplan && terraform apply p2s.tfplan
+```
+Links: [`Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra.ps1) · [`enable-p2s-entra.sh`](scripts/cli/enable-p2s-entra.sh) · [`terraform/main.tf`](terraform/main.tf)
 
 ### Phase 3 (optional): Restrict to specific users/groups
 8. Create a **custom audience** app registration, expose an API scope and add the Microsoft-registered client `c632b3df-...` as an authorized client application.
@@ -107,7 +135,7 @@ Scripted equivalents: [`Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra
 | 4 | `route print` | Routes for VNet, peered VNets and on-prem only (split tunnel) |
 | 5 | RDP or SMB to a VM private IP and to an on-prem server | Works |
 | 6 | Name resolution of private names | Works if DNS servers were added to the profile |
-| 7 | Gateway → **Point-to-site sessions** | Session listed with username and IP |
+| 7 | Gateway → **Point-to-site sessions** (or [`Get-P2SSessions.ps1`](scripts/powershell/Get-P2SSessions.ps1)) | Session listed with username and IP |
 | 8 | Entra sign-in logs | Sign-ins to the VPN app show the CA policy applied |
 
 ---
@@ -135,8 +163,18 @@ Scripted equivalents: [`Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra
 2. Treat the client profile as code. Keep the edited XML (DNS, suffixes) in source control.
 3. Pilot with users on different home networks to catch address overlaps early.
 
-## 9. Handover
-Gateway P2S settings (tenant/issuer/audience), client pool, CA policy name, Intune app + profile assignments, user one-pager.
-
 ## References
-Microsoft Learn: *Configure P2S VPN Gateway for Microsoft Entra ID authentication (Microsoft-registered app)*, *Create a custom audience app ID for P2S VPN*, *Configure P2S access based on users and groups*, *Azure VPN Client for Windows*, *About point-to-site VPN*.
+**Microsoft Learn**
+- [Configure P2S VPN Gateway for Microsoft Entra ID authentication (Microsoft-registered app)](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-entra-gateway)
+- [Create a custom audience app ID for P2S VPN](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-entra-register-custom-app)
+- [Configure P2S access based on users and groups](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-entra-users-access)
+- [Enable MFA for P2S VPN users (Conditional Access)](https://learn.microsoft.com/azure/vpn-gateway/openvpn-azure-ad-mfa)
+- [Azure VPN Client for Microsoft Entra ID authentication](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-entra-vpn-client)
+- [Azure VPN Client optional settings (DNS, custom routes)](https://learn.microsoft.com/azure/vpn-gateway/azure-vpn-client-optional-configurations)
+- [Deploy Azure VPN Client profiles with Intune](https://learn.microsoft.com/azure/vpn-gateway/vpn-profile-intune)
+- [About point-to-site VPN](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about)
+- [About VPN Gateway SKUs](https://learn.microsoft.com/azure/vpn-gateway/about-gateway-skus)
+- [Virtual network peering and gateway transit](https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview)
+
+**Terraform (azurerm)**
+- [azurerm_virtual_network_gateway (vpn_client_configuration)](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/virtual_network_gateway)
