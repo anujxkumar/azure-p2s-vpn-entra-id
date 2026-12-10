@@ -3,6 +3,13 @@
 > **Use this when:** remote users need secure access to Azure VNets (and to on-prem through the same gateway) with their work account, MFA and Conditional Access, and without managing certificates.
 > **Platforms:** Azure VPN Gateway (AZ SKUs), OpenVPN protocol, Azure VPN Client (Windows 11 / macOS), Microsoft Entra ID, Intune  ·  **Effort:** 3–6 h + pilot  ·  **Risk:** Low–Medium
 
+> [!NOTE]
+> **In plain words:** This lets staff working from home connect securely to company systems in Azure (and to the office through the same link) by signing in with their normal work account and MFA. There are no certificates to hand out and renew: the VPN checks the person, not a file on their laptop.
+>
+> **Who it helps:** Small and mid-size teams that need simple, secure remote access.  
+> **What you end up with:** A working remote-access VPN, limited to the right people, with sign-in rules you control.  
+> **Real-world size:** 3–6 hours plus a pilot. Low to medium risk.
+
 **At a glance**
 
 ```mermaid
