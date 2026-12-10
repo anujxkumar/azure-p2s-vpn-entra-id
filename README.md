@@ -3,6 +3,17 @@
 > **Use this when:** remote users need secure access to Azure VNets (and to on-prem through the same gateway) with their work account, MFA and Conditional Access, and without managing certificates.
 > **Platforms:** Azure VPN Gateway (AZ SKUs), OpenVPN protocol, Azure VPN Client (Windows 11 / macOS), Microsoft Entra ID, Intune  ·  **Effort:** 3–6 h + pilot  ·  **Risk:** Low–Medium
 
+**At a glance**
+
+```mermaid
+flowchart LR
+  U["Remote user<br/>Azure VPN Client"] -- "Entra ID sign-in<br/>+ MFA" --> GW["VPN gateway<br/>point-to-site"]
+  E["Entra ID<br/>Conditional Access"] -.-> U
+  GW --> HUB["Azure VNet"]
+  HUB --> SP["Peered spokes"]
+  HUB -. "S2S" .-> OP["On-prem"]
+```
+
 | Method | Path |
 |---|---|
 | Azure PowerShell | [`scripts/powershell/Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra.ps1) |
