@@ -181,6 +181,16 @@ Links: [`Enable-P2SEntra.ps1`](scripts/powershell/Enable-P2SEntra.ps1) · [`enab
 2. Treat the client profile as code. Keep the edited XML (DNS, suffixes) in source control.
 3. Pilot with users on different home networks to catch address overlaps early.
 
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **Azure VPN Client: `AADSTS65001` consent error**: Admin consent for the Azure VPN application hasn't been granted.
+- **Azure VPN Client: `AADSTS50105` user not assigned**: The app requires assignment and the user or group isn't assigned.
+- **Point-to-site VPN with Microsoft Entra ID authentication and MFA**: Gateway settings, tenant, audience and issuer values.
+- **P2S VPN connects but can't reach peered VNets or on-prem**: Client profile is out of date; re-download after topology changes.
+- **Deploy the Azure VPN Client profile to all users with Intune**: Client rollout section.
+
 ## References
 **Microsoft Learn**
 - [Configure P2S VPN Gateway for Microsoft Entra ID authentication (Microsoft-registered app)](https://learn.microsoft.com/azure/vpn-gateway/point-to-site-entra-gateway)
